@@ -1,0 +1,16 @@
+<div class="table-wrap">
+{% if object_list %}
+<table>
+  <thead><tr><th>Landlord</th><th>Phone</th><th>Email</th><th class="num">Properties</th></tr></thead>
+  <tbody>{% for l in object_list %}<tr data-href="{{ l.get_absolute_url }}">
+    <td><span class="who">{% include "includes/avatar.html" with first=l.first_name last=l.last_name %}<a href="{{ l.get_absolute_url }}">{{ l.full_name }}</a></span></td>
+    <td class="nowrap">{{ l.phone }}</td>
+    <td>{% if l.email %}<a href="mailto:{{ l.email }}">{{ l.email }}</a>{% endif %}</td>
+    <td class="num">{{ l.property_count }}</td>
+  </tr>{% endfor %}</tbody>
+</table>
+{% include "includes/pagination.html" %}
+{% else %}
+<p class="empty">{% if q %}No landlords match “{{ q }}”.{% else %}No landlords yet. <a href="{% url 'portfolio:landlord_create' %}">Add a landlord</a>, then add their properties.{% endif %}</p>
+{% endif %}
+</div>

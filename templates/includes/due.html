@@ -1,0 +1,1 @@
+{% if date %}<span class="due {{ status }}" title="{% if status == 'overdue' %}Overdue{% elif status == 'due_soon' %}Due soon{% else %}On track{% endif %}">{{ date|date:"j M Y" }}</span>{% else %}<span class="muted">Not set</span>{% endif %}

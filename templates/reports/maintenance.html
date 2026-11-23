@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Maintenance report{% endblock %}
+{% block content %}{% include "reports/_tabs.html" %}
+<div class="figures">
+  <div class="figure"><div class="value">{{ open_count }}</div><div class="what">open jobs</div></div>
+  <div class="figure {% if late %}alert{% else %}good{% endif %}"><div class="value">{{ late|length }}</div><div class="what">past their fix-by date</div></div>
+  <div class="figure {% if unassigned %}alert{% else %}good{% endif %}"><div class="value">{{ unassigned|length }}</div><div class="what">open with no tradesman</div></div>
+  <div class="figure"><div class="value">{% if avg_days is not None %}{{ avg_days }}{% else %}—{% endif %}</div><div class="what">average days to complete ({{ completed_90 }} job{{ completed_90|pluralize }}, last 90 days)</div></div>
+</div>
+<div class="two-col">
+  <div>
+    <section class="panel"><h2>Past fix-by date</h2>
+      {% for j in late %}<p><a href="{{ j.get_absolute_url }}">{{ j.title }}</a> <span class="due overdue">{{ j.target_date|date:"j M" }}</span><br><span class="muted small">{{ j.property.address_line1 }}{% if j.tradesman %}, {{ j.tradesman.name }}{% endif %}</span></p>{% empty %}<p class="muted">None.</p>{% endfor %}
+    </section>
+    <section class="panel"><h2>Tradesmen workload</h2>
+      {% if tradesmen %}<div class="table-wrap"><table>
+        <thead><tr><th>Tradesman</th><th>Available</th><th class="num">Open</th><th class="num">Done (90 days)</th></tr></thead>
+        <tbody>{% for m in tradesmen %}<tr data-href="{{ m.get_absolute_url }}"><td><a href="{{ m.get_absolute_url }}">{{ m.name }}</a> <span class="muted small">{{ m.get_trade_display }}</span></td><td>{% if m.is_available %}<span class="tag yes">Yes</span>{% else %}<span class="tag">No</span>{% endif %}</td><td class="num">{{ m.open_count }}</td><td class="num">{{ m.done_90 }}</td></tr>{% endfor %}</tbody>
+      </table></div>{% else %}<p class="muted">No tradesmen yet.</p>{% endif %}
+    </section>
+  </div>
+  <div>
+    <section class="panel"><h2>Open jobs by status</h2><dl class="facts">{% for label, n in status_rows %}<dt>{{ label }}</dt><dd>{{ n }}</dd>{% endfor %}</dl></section>
+    <section class="panel"><h2>Open jobs by priority</h2><dl class="facts">{% for label, n in priority_rows %}<dt>{{ label }}</dt><dd>{{ n }}</dd>{% endfor %}</dl></section>
+    <section class="panel"><h2>Not assigned</h2>{% for j in unassigned %}<p><a href="{{ j.get_absolute_url }}">{{ j.title }}</a><br><span class="muted small">{{ j.property.address_line1 }}</span></p>{% empty %}<p class="muted">Every open job has a tradesman.</p>{% endfor %}</section>
+  </div>
+</div>
+{% endblock %}

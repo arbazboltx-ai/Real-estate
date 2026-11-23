@@ -1,0 +1,17 @@
+{% if is_paginated %}
+<div class="pagination">
+  {% if page_obj.has_previous %}
+  <a href="?{{ querystring }}{% if querystring %}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+     hx-get="?{{ querystring }}{% if querystring %}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+     hx-target="#results" hx-push-url="true">← Newer</a>
+  {% endif %}
+  <span class="muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} · {{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }}</span>
+  {% if page_obj.has_next %}
+  <a href="?{{ querystring }}{% if querystring %}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+     hx-get="?{{ querystring }}{% if querystring %}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+     hx-target="#results" hx-push-url="true">Older →</a>
+  {% endif %}
+</div>
+{% elif page_obj %}
+<div class="pagination"><span class="muted">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }}</span></div>
+{% endif %}

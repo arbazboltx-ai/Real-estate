@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit landlord{% else %}New landlord{% endif %}{% endblock %}
+{% block content %}
+{% if object %}
+  {% include "includes/form_page.html" with heading="Edit landlord" back_url=object.get_absolute_url back_label="Back" submit_label="Save changes" %}
+{% else %}
+  {% url 'portfolio:landlord_list' as back %}
+  {% include "includes/form_page.html" with heading="New landlord" back_url=back back_label="Landlords" submit_label="Add landlord" %}
+{% endif %}
+{% endblock %}

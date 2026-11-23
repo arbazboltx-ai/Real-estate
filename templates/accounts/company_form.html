@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Add a company{% endblock %}
+{% block body %}
+<div class="auth-main" style="min-height:100vh">
+  <div class="wordmark">LettingDesk</div>
+  <form method="post" class="panel" novalidate data-dirty-guard data-autofocus>
+    {% csrf_token %}
+    <h2>Add a company</h2>
+    {% include "includes/form_fields.html" %}
+    <div class="actions">
+      <button class="btn" type="submit">Add company</button>
+      <a class="btn secondary" href="{% url 'accounts:choose_company' %}">Back</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

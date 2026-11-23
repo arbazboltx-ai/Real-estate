@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit tradesman{% else %}New tradesman{% endif %}{% endblock %}
+{% block content %}
+{% if object %}
+  {% include "includes/form_page.html" with heading="Edit tradesman" back_url=object.get_absolute_url back_label="Back" submit_label="Save changes" %}
+{% else %}
+  {% url 'maintenance:tradesman_list' as back %}
+  {% include "includes/form_page.html" with heading="New tradesman" back_url=back back_label="Tradesmen" submit_label="Add tradesman" %}
+{% endif %}
+{% endblock %}

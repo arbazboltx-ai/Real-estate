@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Choose a company{% endblock %}
+{% block body %}
+<div class="auth-main" style="min-height:100vh">
+  <div class="wordmark">LettingDesk</div>
+  <div class="panel">
+    <h2>Choose a company</h2>
+    {% if memberships %}
+    <form method="post">
+      {% csrf_token %}
+      {% for m in memberships %}
+      <button class="company-choice" name="company" value="{{ m.company.pk }}">
+        <span class="co-name">{{ m.company.name }}</span>
+        <span class="co-meta">{{ m.company.account.name }} · {{ m.get_role_display }}</span>
+      </button>
+      {% endfor %}
+    </form>
+    {% else %}
+    <p class="muted">You don't have access to any company yet. Ask your account owner to add you.</p>
+    {% endif %}
+    {% if can_add %}<p class="alt"><a href="{% url 'accounts:add_company' %}">Add another company</a></p>{% endif %}
+  </div>
+  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn secondary small" type="submit">Sign out</button></form>
+</div>
+{% endblock %}

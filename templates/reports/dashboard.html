@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ current_company.name }}</h1><p class="muted">{% now "l j F Y" %}</p></div>
+  <div class="actions"><button class="btn secondary" type="button" data-palette-open>Jump to… <kbd style="border:1px solid var(--line);border-radius:4px;padding:0 .3rem;font-size:.75rem">Ctrl K</kbd></button></div>
+</div>
+
+<div class="figures six">
+  <a class="figure {% if rent.overdue %}alert{% else %}good{% endif %}" href="{% url 'reports:section' 'rent' %}">
+    <div class="value">{{ rent.overdue|length }}</div><div class="what">tenant{{ rent.overdue|length|pluralize }} with rent overdue</div>
+  </a>
+  <a class="figure" href="{% url 'reports:section' 'rent' %}">
+    <div class="value">{{ rent.due_soon|length }}</div><div class="what">rent due in the next {{ rent.soon_days }} days</div>
+  </a>
+  <a class="figure {% if inspections.overdue %}alert{% else %}good{% endif %}" href="{% url 'reports:section' 'inspections' %}">
+    <div class="value">{{ inspections.overdue|length }}</div><div class="what">inspection{{ inspections.overdue|length|pluralize }} overdue</div>
+  </a>
+  <a class="figure" href="{% url 'maintenance:job_list' %}">
+    <div class="value">{{ open_jobs }}</div><div class="what">open maintenance job{{ open_jobs|pluralize }}</div>
+  </a>
+  <a class="figure" href="{% url 'portfolio:property_list' %}?occupancy=vacant">
+    <div class="value">{{ props.vacant|length }}</div><div class="what">vacant of {{ props.total }} propert{{ props.total|pluralize:"y,ies" }}</div>
+  </a>
+  <a class="figure" href="{% url 'maintenance:tradesman_list' %}?available=1">
+    <div class="value">{{ trades_available }}</div><div class="what">of {{ trades_total }} tradesmen available</div>
+  </a>
+</div>
+
+<div class="two-col">
+  <section class="panel">
+    <h2>Rent overdue <a class="small" href="{% url 'reports:section' 'rent' %}">Full rent report</a></h2>
+    {% if rent.overdue %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Tenant</th><th>Property</th><th>Was due</th><th class="num">Days</th></tr></thead>
+      <tbody>{% for t in rent.overdue|slice:":8" %}<tr data-href="{{ t.get_absolute_url }}">
+        <td><span class="who">{% include "includes/avatar.html" with first=t.first_name last=t.last_name %}<span><a href="{{ t.get_absolute_url }}">{{ t.full_name }}</a><br><span class="muted small">{{ t.phone }}</span></span></span></td>
+        <td>{{ t.property.address_line1|default:"" }}</td>
+        <td>{% include "includes/due.html" with date=t.next_rent_due_date status=t.rent_status %}</td>
+        <td class="num">{{ t.days_overdue }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="muted">No rent is overdue.</p>{% endif %}
+  </section>
+  <div>
+    <section class="panel">
+      <h2>Rent due soon</h2>
+      {% for t in rent.due_soon|slice:":6" %}<p class="who">{% include "includes/avatar.html" with first=t.first_name last=t.last_name %}<span><a href="{{ t.get_absolute_url }}">{{ t.full_name }}</a> {% include "includes/due.html" with date=t.next_rent_due_date status=t.rent_status %}</span></p>{% empty %}<p class="muted">Nothing due in the next {{ rent.soon_days }} days.</p>{% endfor %}
+    </section>
+    <section class="panel">
+      <h2>Urgent repairs</h2>
+      {% for j in urgent_jobs %}<p><a href="{{ j.get_absolute_url }}">{{ j.title }}</a><br><span class="muted small">{{ j.property.address_line1 }}, {{ j.get_status_display|lower }}</span></p>{% empty %}<p class="muted">No urgent repairs open.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}

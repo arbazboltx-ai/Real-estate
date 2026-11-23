@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-side">
+    <div>
+      <h1>LettingDesk</h1>
+      <p class="tagline">The daybook for your lettings business — tenants, rent, repairs and landlords in one place.</p>
+      <ul>
+        <li>Rent due dates that never drift</li>
+        <li>Every note, call and document on file</li>
+        <li>Repairs tracked from report to fix</li>
+      </ul>
+    </div>
+    <p class="foot">Built for UK letting agents.</p>
+  </div>
+  <div class="auth-main">
+    <div class="wordmark">LettingDesk</div>
+    <form method="post" class="panel">
+      {% csrf_token %}
+      <h2>Sign in</h2>
+      {% if form.errors %}<p class="error">That username and password don't match. Try again.</p>{% endif %}
+      <div class="field"><label for="id_username">Username</label>{{ form.username }}</div>
+      <div class="field"><label for="id_password">Password</label>{{ form.password }}</div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+    <p class="alt muted">New business? <a href="{% url 'accounts:signup' %}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

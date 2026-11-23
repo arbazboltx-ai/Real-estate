@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Landlords{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Landlords</h1></div>
+  <a class="btn" href="{% url 'portfolio:landlord_create' %}">Add landlord</a>
+</div>
+<form class="toolbar" method="get" role="search" hx-get="{% url 'portfolio:landlord_list' %}" hx-target="#results" hx-push-url="true" hx-trigger="input delay:300ms, submit">
+  <div class="search-wrap">
+    <input class="search" type="search" name="q" value="{{ q }}" placeholder="Search name, company, phone or email" aria-label="Search landlords" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+  <details class="filters" {% if filter_count %}open{% endif %}>
+    <summary>Filters{% if filter_count %} <span class="badge">{{ filter_count }}</span>{% endif %}</summary>
+    <div class="filter-grid">
+      <label>Portfolio
+        <select name="portfolio">
+          <option value="">Any</option>
+          <option value="with" {% if portfolio == "with" %}selected{% endif %}>With properties</option>
+          <option value="without" {% if portfolio == "without" %}selected{% endif %}>Without properties</option>
+        </select>
+      </label>
+      <div class="filter-actions"><a class="btn quiet small" href="{% url 'portfolio:landlord_list' %}">Clear all</a></div>
+    </div>
+  </details>
+  <noscript><button class="btn secondary" type="submit">Search</button></noscript>
+</form>
+<div id="results" aria-live="polite">{% include "portfolio/_landlord_rows.html" %}</div>
+{% endblock %}

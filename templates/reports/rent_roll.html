@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block title %}Rent roll{% endblock %}
+{% block content %}{% include "reports/_tabs.html" %}
+<form class="toolbar" method="get">
+  <select name="property" aria-label="Property" onchange="this.form.submit()">
+    <option value="">All properties</option>
+    {% for p in filter_properties %}<option value="{{ p.pk }}" {% if current_property == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.address_line1 }}, {{ p.postcode }}</option>{% endfor %}
+  </select>
+  <select name="landlord" aria-label="Landlord" onchange="this.form.submit()">
+    <option value="">All landlords</option>
+    {% for l in filter_landlords %}<option value="{{ l.pk }}" {% if current_landlord == l.pk|stringformat:"s" %}selected{% endif %}>{{ l.full_name }}</option>{% endfor %}
+  </select>
+  <select name="frequency" aria-label="Frequency" onchange="this.form.submit()">
+    <option value="">Any frequency</option>
+    {% for v, label in frequencies %}<option value="{{ v }}" {% if frequency == v %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn secondary" type="submit">Apply</button></noscript>
+</form>
+<div class="figures">
+  <div class="figure"><div class="value">{{ rows|length }}</div><div class="what">active tenanc{{ rows|length|pluralize:"y,ies" }}</div></div>
+  <div class="figure good"><div class="value">£{{ total_monthly|floatformat:"2g" }}</div><div class="what">per month</div></div>
+  <div class="figure"><div class="value">£{{ total_annual|floatformat:"2g" }}</div><div class="what">per year</div></div>
+</div>
+{% if rows %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Property</th><th>Tenant</th><th>Frequency</th><th class="num">Rent</th><th class="num">Monthly equiv.</th><th class="num">Annual</th></tr></thead>
+  <tbody>{% for r in rows %}<tr data-href="{{ r.tenant.get_absolute_url }}">
+    <td>{% if r.tenant.property %}<a href="{{ r.tenant.property.get_absolute_url }}">{{ r.tenant.property.address_line1 }}</a>{% else %}<span class="muted">—</span>{% endif %}</td>
+    <td><a href="{{ r.tenant.get_absolute_url }}">{{ r.tenant.full_name }}</a></td>
+    <td>{{ r.tenant.get_rent_frequency_display }}</td>
+    <td class="num">£{{ r.tenant.rent_amount|floatformat:"2g" }}</td>
+    <td class="num">£{{ r.monthly|floatformat:"2g" }}</td>
+    <td class="num">£{{ r.annual|floatformat:"2g" }}</td>
+  </tr>{% endfor %}</tbody>
+  <tfoot><tr><td colspan="4"><strong>Total</strong></td><td class="num"><strong>£{{ total_monthly|floatformat:"2g" }}</strong></td><td class="num"><strong>£{{ total_annual|floatformat:"2g" }}</strong></td></tr></tfoot>
+</table></div>
+{% else %}<p class="empty">No active tenancies match these filters.</p>{% endif %}
+{% endblock %}

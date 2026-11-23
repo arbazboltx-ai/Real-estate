@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Landlord report{% endblock %}
+{% block content %}{% include "reports/_tabs.html" %}
+{% if landlords %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Landlord</th><th class="num">Properties</th><th class="num">Let</th><th class="num">Vacant</th><th class="num">Tenants</th><th class="num">Rent overdue</th><th class="num">Rent due soon</th><th class="num">Open repairs</th></tr></thead>
+  <tbody>{% for l in landlords %}<tr data-href="{{ l.get_absolute_url }}">
+    <td><a href="{{ l.get_absolute_url }}">{{ l.full_name }}</a><br><span class="muted small">{{ l.phone }}</span></td>
+    <td class="num">{{ l.property_count }}</td><td class="num">{{ l.let_count }}</td><td class="num">{{ l.vacant_count }}</td>
+    <td class="num">{{ l.tenant_count }}</td>
+    <td class="num">{% if l.overdue_count %}<span class="due overdue">{{ l.overdue_count }}</span>{% else %}0{% endif %}</td>
+    <td class="num">{% if l.due_soon_count %}<span class="due due_soon">{{ l.due_soon_count }}</span>{% else %}0{% endif %}</td>
+    <td class="num">{{ l.open_jobs }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="empty">No landlords yet.</p>{% endif %}
+{% endblock %}

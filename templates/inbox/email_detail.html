@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ object.subject|default:"Email" }}{% endblock %}
+{% block content %}
+{% with e=object %}
+<div class="page-head">
+  <div>
+    <div class="crumbs"><a href="{% url 'inbox:list' %}">Inbox</a></div>
+    <h1>{{ e.subject|default:"(no subject)" }}</h1>
+    <p class="muted">{{ e.display_from }} · {{ e.received_at|date:"j M Y, H:i" }}</p>
+  </div>
+  <div class="actions">
+    {% if e.status != "sent" and e.status != "ignored" %}
+    <form method="post" action="{% url 'inbox:ignore' e.pk %}">{% csrf_token %}<button class="btn secondary" type="submit">Ignore</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="keydates">
+  <div class="keydate {% if e.category == 'spam' %}{% elif e.urgency == 'high' %}overdue{% elif e.category == 'repair' %}due_soon{% else %}ok{% endif %}">
+    <div class="label">AI read this as</div>
+    <div class="date" style="font-size:1rem">{{ e.get_category_display }}</div>
+    <div class="note">{{ e.get_urgency_display }} urgency{% if e.ai_used %} · model-classified{% else %} · keyword-classified (no AI key set){% endif %}</div>
+  </div>
+  <div class="keydate">
+    <div class="label">Matched to</div>
+    <div class="date" style="font-size:1rem">{% if e.tenant %}<a href="{{ e.tenant.get_absolute_url }}">{{ e.tenant.full_name }}</a>{% else %}No tenant{% endif %}</div>
+    <div class="note">{% if e.tenant %}{% if e.tenant.property %}{{ e.tenant.property.address_line1 }}{% endif %}{% else %}From address matches no tenant email{% endif %}</div>
+  </div>
+  <div class="keydate">
+    <div class="label">Status</div>
+    <div class="date" style="font-size:1rem">{{ e.get_status_display }}</div>
+    <div class="note">{% if e.sent_at %}Sent {{ e.sent_at|date:"j M, H:i" }}{% endif %}{% if e.job %}Job: <a href="{{ e.job.get_absolute_url }}">{{ e.job.title|truncatewords:5 }}</a>{% endif %}</div>
+  </div>
+</div>
+
+{% if e.error %}<p class="error">{{ e.error }}</p>{% endif %}
+
+<div class="two-col">
+  <div>
+    <section class="panel">
+      <h2>Their email</h2>
+      {% if e.ai_summary %}<p class="small muted">AI summary: {{ e.ai_summary }}</p>{% endif %}
+      <p style="white-space:pre-line">{{ e.body|truncatewords:300 }}</p>
+    </section>
+  </div>
+  <div>
+    {% if e.status == "awaiting" %}
+    <section class="panel">
+      <h2>Reply <span class="muted small">edit before sending</span></h2>
+      <form method="post" action="{% url 'inbox:approve' e.pk %}">
+        {% csrf_token %}
+        {% for field in draft_form %}<div class="field">{{ field }}{% for err in field.errors %}<div class="error">{{ err }}</div>{% endfor %}</div>{% endfor %}
+        <button class="btn" type="submit">Approve &amp; send</button>
+      </form>
+    </section>
+    {% elif e.status == "sent" %}
+    <section class="panel"><h2>Reply sent</h2><p style="white-space:pre-line">{{ e.draft_reply }}</p></section>
+    {% elif e.status == "ignored" %}
+    <section class="panel"><p class="muted">This email was ignored. No reply was sent.</p></section>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

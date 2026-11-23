@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Reports</h1><p class="muted">Every figure is for {{ current_company.name }} only.</p></div>
+  <div class="actions"><button class="btn secondary" type="button" onclick="window.print()">Print</button></div>
+</div>
+{% for name, entries in groups %}
+<section class="panel">
+  <h2>{{ name }}</h2>
+  <div class="report-cards">
+    {% for key, title in entries %}
+    <a class="report-card" href="{% url 'reports:section' key %}">
+      <span class="rc-title">{{ title }}</span>
+      <span class="rc-go">Open →</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

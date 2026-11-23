@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Mailbox settings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="crumbs"><a href="{% url 'inbox:list' %}">Inbox</a></div>
+    <h1>Mailbox settings</h1>
+    <p class="muted">The mailbox this company sends from and receives into. Passwords are stored encrypted and never shown again.</p>
+  </div>
+  {% if mailbox %}
+  <form method="post" action="{% url 'inbox:test_connection' %}">{% csrf_token %}<button class="btn secondary" type="submit">Test connection</button></form>
+  {% endif %}
+</div>
+<form method="post" class="panel" novalidate data-dirty-guard>
+  {% csrf_token %}
+  {% include "includes/form_fields.html" %}
+  <div class="actions">
+    <button class="btn" type="submit">Save mailbox</button>
+    <a class="btn secondary" href="{% url 'inbox:list' %}">Back to inbox</a>
+  </div>
+</form>
+<section class="panel">
+  <h2>Notes for Outlook / Microsoft 365</h2>
+  <p class="small muted">Microsoft is retiring basic-auth SMTP for many tenants. If SMTP login fails for an
+  outlook.com / Microsoft 365 address, use an app password or your provider's SMTP settings — or ask us about
+  the Microsoft Graph connector, which uses OAuth instead of a stored password.</p>
+</section>
+{% endblock %}

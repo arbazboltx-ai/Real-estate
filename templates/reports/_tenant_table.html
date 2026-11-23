@@ -1,0 +1,18 @@
+{# include with tenants=... date_field="rent" or "inspection" #}
+{% if tenants %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Tenant</th><th>Phone</th><th>Property</th><th>Landlord</th>{% if date_field == "rent" %}<th>Rent due</th><th class="num">Amount</th>{% else %}<th>Inspection due</th>{% endif %}</tr></thead>
+  <tbody>{% for t in tenants %}<tr>
+    <td><a href="{{ t.get_absolute_url }}">{{ t.full_name }}</a></td>
+    <td>{{ t.phone }}</td>
+    <td>{% if t.property %}<a href="{{ t.property.get_absolute_url }}">{{ t.property.address_line1 }}</a>{% endif %}</td>
+    <td>{% if t.property %}<a href="{{ t.property.landlord.get_absolute_url }}">{{ t.property.landlord.full_name }}</a>{% endif %}</td>
+    {% if date_field == "rent" %}
+    <td>{% include "includes/due.html" with date=t.next_rent_due_date status=t.rent_status %}{% if t.days_overdue %} <span class="small">({{ t.days_overdue }} days)</span>{% endif %}</td>
+    <td class="num">{% if t.rent_amount %}£{{ t.rent_amount|floatformat:"2g" }}{% endif %}</td>
+    {% else %}
+    <td>{% include "includes/due.html" with date=t.next_inspection_date status=t.inspection_status %}</td>
+    {% endif %}
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="muted">{{ empty_text }}</p>{% endif %}

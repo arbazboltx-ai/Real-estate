@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Properties{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Properties</h1></div>
+  <a class="btn" href="{% url 'portfolio:property_create' %}">Add property</a>
+</div>
+<form class="toolbar" method="get" role="search" hx-get="{% url 'portfolio:property_list' %}" hx-target="#results" hx-push-url="true" hx-trigger="input delay:300ms, submit">
+  <div class="search-wrap">
+    <input class="search" type="search" name="q" value="{{ q }}" placeholder="Search address, postcode or landlord" aria-label="Search properties" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+  <select name="occupancy" aria-label="Occupancy">
+    <option value="">Let and vacant</option>
+    <option value="let" {% if occupancy == "let" %}selected{% endif %}>Let</option>
+    <option value="vacant" {% if occupancy == "vacant" %}selected{% endif %}>Vacant</option>
+  </select>
+  <details class="filters" {% if filter_count %}open{% endif %}>
+    <summary>Filters{% if filter_count %} <span class="badge">{{ filter_count }}</span>{% endif %}</summary>
+    <div class="filter-grid">
+      <label>Property type
+        <select name="ptype">
+          <option value="">Any type</option>
+          {% for v, label in ptypes %}<option value="{{ v }}" {% if ptype == v %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Landlord
+        <select name="landlord">
+          <option value="">Any landlord</option>
+          {% for l in filter_landlords %}<option value="{{ l.pk }}" {% if landlord == l.pk|stringformat:"s" %}selected{% endif %}>{{ l.full_name }}</option>{% endfor %}
+        </select>
+      </label>
+      <div class="filter-actions"><a class="btn quiet small" href="{% url 'portfolio:property_list' %}">Clear all</a></div>
+    </div>
+  </details>
+  <noscript><button class="btn secondary" type="submit">Search</button></noscript>
+</form>
+<div id="results" aria-live="polite">{% include "portfolio/_property_rows.html" %}</div>
+{% endblock %}

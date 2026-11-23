@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ object.title }}{% endblock %}
+{% block content %}
+{% with j=object %}
+<div class="page-head">
+  <div>
+    <div class="crumbs"><a href="{% url 'maintenance:job_list' %}">Maintenance</a></div>
+    <h1>{{ j.title }} <span class="tag {{ j.priority }}">{{ j.get_priority_display }}</span></h1>
+    <p class="muted"><a href="{{ j.property.get_absolute_url }}">{{ j.property.full_address }}</a></p>
+  </div>
+  <a class="btn" href="{% url 'maintenance:job_update' j.pk %}">Edit job</a>
+</div>
+<div class="two-col">
+  <div>
+    <section class="panel">
+      <h2>What's wrong</h2>
+      <p style="white-space:pre-line">{{ j.description|default:"No description." }}</p>
+      {% if j.resolution %}<h3>What was done</h3><p style="white-space:pre-line">{{ j.resolution }}</p>{% endif %}
+    </section>
+  </div>
+  <div>
+    <section class="panel">
+      <h2>Status</h2>
+      <form method="post" action="{% url 'maintenance:job_status' j.pk %}">
+        {% csrf_token %}
+        <div class="field">
+          <label for="status">Current status</label>
+          <select id="status" name="status" onchange="this.form.submit()">{% for v, label in statuses %}<option value="{{ v }}" {% if j.status == v %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        </div>
+        <noscript><p><button class="btn small" type="submit">Update status</button></p></noscript>
+      </form>
+      <dl class="facts">
+        <dt>Reported</dt><dd>{{ j.reported_on|date:"j M Y" }}</dd>
+        <dt>Fix by</dt><dd>{% if j.target_date %}{% if j.is_late %}<span class="due overdue">{{ j.target_date|date:"j M Y" }}</span>{% else %}{{ j.target_date|date:"j M Y" }}{% endif %}{% else %}—{% endif %}</dd>
+        {% if j.completed_on %}<dt>Completed</dt><dd>{{ j.completed_on|date:"j M Y" }}</dd>{% endif %}
+        <dt>Tradesman</dt><dd>{% if j.tradesman %}<a href="{{ j.tradesman.get_absolute_url }}">{{ j.tradesman.name }}</a><br><span class="small muted">{{ j.tradesman.phone }}</span>{% else %}<a href="{% url 'maintenance:job_update' j.pk %}">Assign someone</a>{% endif %}</dd>
+        <dt>Reported by</dt><dd>{% if j.tenant %}<a href="{{ j.tenant.get_absolute_url }}">{{ j.tenant.full_name }}</a>{% else %}—{% endif %}</dd>
+      </dl>
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

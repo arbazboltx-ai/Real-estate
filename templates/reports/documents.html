@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Document expiry{% endblock %}
+{% block content %}{% include "reports/_tabs.html" %}
+<form class="toolbar" method="get">
+  <select name="days" aria-label="Window" onchange="this.form.submit()">
+    <option value="30" {% if days == 30 %}selected{% endif %}>Next 30 days</option>
+    <option value="60" {% if days == 60 %}selected{% endif %}>Next 60 days</option>
+    <option value="90" {% if days == 90 %}selected{% endif %}>Next 90 days</option>
+    <option value="180" {% if days == 180 %}selected{% endif %}>Next 180 days</option>
+  </select>
+  <select name="category" aria-label="Category" onchange="this.form.submit()">
+    <option value="">All categories</option>
+    {% for v, label in categories %}<option value="{{ v }}" {% if category == v %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn secondary" type="submit">Apply</button></noscript>
+</form>
+{% if expired_count %}<p class="error">{{ expired_count }} document{{ expired_count|pluralize }} already expired — renew or replace {{ expired_count|pluralize:"it,them" }} as soon as possible.</p>{% endif %}
+<section class="panel">
+  <h2>Expiring documents <span class="muted small">{{ rows|length }}</span></h2>
+  {% if rows %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Document</th><th>Category</th><th>Linked to</th><th>Expires</th><th>Status</th></tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td><a href="{% url 'activity:download' r.doc.pk %}">{{ r.doc.title }}</a></td>
+      <td>{{ r.doc.get_category_display }}</td>
+      <td>{% if r.subject %}{% if r.subject_url %}<a href="{{ r.subject_url }}">{{ r.subject }}</a>{% else %}{{ r.subject }}{% endif %}{% else %}<span class="muted">Record deleted</span>{% endif %}</td>
+      <td>{{ r.doc.expiry_date|date:"j M Y" }}</td>
+      <td>{% if r.expired %}<span class="due overdue">Expired</span>{% else %}<span class="due {% if r.in_days <= 14 %}due_soon{% else %}ok{% endif %}">in {{ r.in_days }} day{{ r.in_days|pluralize }}</span>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">No documents expiring in this window.</p>{% endif %}
+</section>
+{% endblock %}

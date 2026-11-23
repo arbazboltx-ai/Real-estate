@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Rent report{% endblock %}
+{% block content %}{% include "reports/_tabs.html" %}
+<div class="figures">
+  <div class="figure {% if overdue %}alert{% else %}good{% endif %}"><div class="value">{{ overdue|length }}</div><div class="what">overdue, £{{ overdue_total|floatformat:"2g" }} in total</div></div>
+  <div class="figure"><div class="value">{{ due_soon|length }}</div><div class="what">due in the next {{ soon_days }} days</div></div>
+  <div class="figure"><div class="value">{{ paid_late_90 }} of {{ paid_90 }}</div><div class="what">payments in the last 90 days were late</div></div>
+</div>
+<section class="panel"><h2>Overdue</h2>{% include "reports/_tenant_table.html" with tenants=overdue date_field="rent" empty_text="No rent is overdue." %}</section>
+<section class="panel"><h2>Due in the next {{ soon_days }} days</h2>{% include "reports/_tenant_table.html" with tenants=due_soon date_field="rent" empty_text="Nothing due soon." %}</section>
+{% if no_due_date %}<section class="panel"><h2>Current tenants with no rent due date</h2><p class="muted small">These tenants won't appear in rent reports until a due date is set.</p>{% include "reports/_tenant_table.html" with tenants=no_due_date date_field="rent" %}</section>{% endif %}
+{% endblock %}

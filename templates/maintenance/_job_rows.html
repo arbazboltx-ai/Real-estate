@@ -1,0 +1,19 @@
+<div class="table-wrap">
+{% if object_list %}
+<table>
+  <thead><tr><th>Job</th><th>Property</th><th>Priority</th><th>Status</th><th>Tradesman</th><th>Reported</th><th>Fix by</th></tr></thead>
+  <tbody>{% for j in object_list %}<tr data-href="{{ j.get_absolute_url }}">
+    <td><a href="{{ j.get_absolute_url }}">{{ j.title }}</a></td>
+    <td><a href="{{ j.property.get_absolute_url }}">{{ j.property.address_line1 }}</a></td>
+    <td><span class="tag {{ j.priority }}">{{ j.get_priority_display }}</span></td>
+    <td>{{ j.get_status_display }}</td>
+    <td>{% if j.tradesman %}<a href="{{ j.tradesman.get_absolute_url }}">{{ j.tradesman.name }}</a>{% else %}<span class="muted">Not assigned</span>{% endif %}</td>
+    <td>{{ j.reported_on|date:"j M Y" }}</td>
+    <td>{% if j.target_date %}{% if j.is_late %}<span class="due overdue">{{ j.target_date|date:"j M Y" }}</span>{% else %}{{ j.target_date|date:"j M Y" }}{% endif %}{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table>
+{% include "includes/pagination.html" %}
+{% else %}
+<p class="empty">{% if q %}No jobs match “{{ q }}”.{% elif view == "open" %}No open jobs. Nice and quiet.{% else %}No jobs yet.{% endif %} <a href="{% url 'maintenance:job_create' %}">Log a repair</a>.</p>
+{% endif %}
+</div>

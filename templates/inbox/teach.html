@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Teach AI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="crumbs"><a href="{% url 'inbox:list' %}">Inbox</a></div>
+    <h1>Teach the AI</h1>
+    <p class="muted">Write the rules this company's AI follows, and upload your own documents — tenancy policies, repair procedures, FAQs. The AI reads the relevant parts of them when it sorts and answers email.</p>
+  </div>
+</div>
+
+<form method="post" class="panel" novalidate data-dirty-guard>
+  {% csrf_token %}
+  <h2>Instructions</h2>
+  {% include "includes/form_fields.html" %}
+  <div class="actions">
+    <button class="btn" type="submit">Save instructions</button>
+  </div>
+</form>
+
+<section class="panel">
+  <h2>Knowledge documents</h2>
+  <p class="small muted">PDF, Word (.docx) or plain text, up to 10 MB. With an AI key configured, documents are searched by meaning; without one, by matching words.</p>
+  <form method="post" action="{% url 'inbox:upload_doc' %}" enctype="multipart/form-data" class="form-grid">
+    {% csrf_token %}
+    <div class="field{% if upload_form.title.errors %} has-error{% endif %}">
+      <label for="{{ upload_form.title.id_for_label }}">Document title</label>
+      {{ upload_form.title }}
+      {% for e in upload_form.title.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="field{% if upload_form.file.errors %} has-error{% endif %}">
+      <label for="{{ upload_form.file.id_for_label }}">File</label>
+      {{ upload_form.file }}
+      {% for e in upload_form.file.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit">Upload and teach</button>
+    </div>
+  </form>
+
+  {% if docs %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Document</th><th>Sections</th><th>Search</th><th>Added</th><th></th></tr></thead>
+    <tbody>
+    {% for doc in docs %}
+    <tr>
+      <td>{{ doc.title }}{% if doc.error %}<br><span class="error small">{{ doc.error }}</span>{% endif %}</td>
+      <td>{{ doc.chunk_count }}</td>
+      <td>{% if doc.embedded %}<span class="tag yes">AI search</span>{% elif doc.chunk_count %}<span class="tag">Keyword</span>{% else %}<span class="muted small">—</span>{% endif %}</td>
+      <td>{{ doc.created_at|date:"j M Y" }}</td>
+      <td>
+        <form method="post" action="{% url 'inbox:delete_doc' doc.pk %}">{% csrf_token %}
+          <button class="btn secondary" type="submit">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">No documents yet. Upload a policy or FAQ and the AI will use it when answering tenants.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{# Notes, communications and documents for a tenant, landlord or property. #}
+<section class="panel" id="activity">
+  <h2>Notes &amp; communication <span class="muted small">{{ timeline|length }} item{{ timeline|length|pluralize }}</span></h2>
+
+  <div class="add-forms">
+    <details class="add">
+      <summary>Add a note</summary>
+      <form method="post" action="{% url 'activity:add' subject_kind subject_obj.pk 'note' %}">
+        {% csrf_token %}{{ note_form.body }}
+        <p><button class="btn small" type="submit">Save note</button></p>
+      </form>
+    </details>
+    <details class="add">
+      <summary>Log a call or message</summary>
+      <form method="post" action="{% url 'activity:add' subject_kind subject_obj.pk 'communication' %}">
+        {% csrf_token %}{% include "includes/form_fields.html" with form=communication_form %}
+        <p><button class="btn small" type="submit">Log communication</button></p>
+      </form>
+    </details>
+    <details class="add">
+      <summary>Upload a document</summary>
+      <form method="post" enctype="multipart/form-data" action="{% url 'activity:add' subject_kind subject_obj.pk 'document' %}">
+        {% csrf_token %}{% include "includes/form_fields.html" with form=document_form %}
+        <p><button class="btn small" type="submit">Upload document</button></p>
+      </form>
+    </details>
+  </div>
+
+  {% if timeline %}
+  <ul class="timeline">
+    {% for item in timeline %}{% with o=item.obj %}
+    <li class="kind-{{ item.kind }}">
+      {% if item.kind == "note" %}
+        <div class="meta">Note · {{ o.created_at|date:"j M Y, H:i" }}{% if o.created_by %} · {{ o.created_by.get_username }}{% endif %}</div>
+        <div class="body">{{ o.body }}</div>
+      {% elif item.kind == "communication" %}
+        <div class="meta">{{ o.get_channel_display }} · {{ o.get_direction_display }} · {{ o.occurred_at|date:"j M Y, H:i" }}{% if o.created_by %} · {{ o.created_by.get_username }}{% endif %}</div>
+        {% if o.subject_line %}<strong>{{ o.subject_line }}</strong>{% endif %}
+        <div class="body">{{ o.summary }}</div>
+      {% else %}
+        <div class="meta">Document · {{ o.get_category_display }} · {{ o.created_at|date:"j M Y" }}{% if o.expiry_date %} · expires {{ o.expiry_date|date:"j M Y" }}{% endif %}</div>
+        <a href="{% url 'activity:download' o.pk %}">{{ o.title }}</a> <span class="muted small">{{ o.filename }}</span>
+      {% endif %}
+    </li>
+    {% endwith %}{% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Nothing recorded yet. Notes, calls, emails and documents appear here, newest first.</p>
+  {% endif %}
+</section>

@@ -1,0 +1,18 @@
+<div class="table-wrap">
+{% if object_list %}
+<table>
+  <thead><tr><th>Name</th><th>Trade</th><th>Phone</th><th>Areas</th><th>Available</th><th class="num">Open jobs</th></tr></thead>
+  <tbody>{% for m in object_list %}<tr data-href="{{ m.get_absolute_url }}">
+    <td><span class="who">{% include "includes/avatar.html" with letters=m.name|slice:":1"|upper %}<span><a href="{{ m.get_absolute_url }}">{{ m.name }}</a>{% if m.business_name %}<br><span class="muted small">{{ m.business_name }}</span>{% endif %}</span></span></td>
+    <td>{{ m.get_trade_display }}</td>
+    <td>{{ m.phone }}</td>
+    <td>{{ m.areas_covered }}</td>
+    <td>{% if m.is_available %}<span class="tag yes">Available</span>{% else %}<span class="tag">Busy</span>{% endif %}</td>
+    <td class="num">{{ m.open_jobs.count }}</td>
+  </tr>{% endfor %}</tbody>
+</table>
+{% include "includes/pagination.html" %}
+{% else %}
+<p class="empty">{% if q or trade or available %}No tradesmen match these filters.{% else %}No tradesmen yet. <a href="{% url 'maintenance:tradesman_create' %}">Add the people you call for repairs</a>.{% endif %}</p>
+{% endif %}
+</div>

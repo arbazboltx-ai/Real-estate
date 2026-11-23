@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Tenants{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Tenants</h1></div>
+  <a class="btn" href="{% url 'portfolio:tenant_create' %}">Add tenant</a>
+</div>
+<form class="toolbar" method="get" role="search" hx-get="{% url 'portfolio:tenant_list' %}" hx-target="#results" hx-push-url="true"
+      hx-trigger="input delay:300ms, submit">
+  <div class="search-wrap">
+    <input class="search" id="q" type="search" name="q" value="{{ q }}" placeholder="Search name, phone, email, address or postcode" aria-label="Search tenants" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+  <select name="status" aria-label="Tenant status">
+    <option value="active" {% if status == "active" %}selected{% endif %}>Current tenants</option>
+    <option value="former" {% if status == "former" %}selected{% endif %}>Former tenants</option>
+    <option value="all" {% if status == "all" %}selected{% endif %}>All tenants</option>
+  </select>
+  <details class="filters" {% if filter_count %}open{% endif %}>
+    <summary>Filters{% if filter_count %} <span class="badge">{{ filter_count }}</span>{% endif %}</summary>
+    <div class="filter-grid">
+      <label>Rent status
+        <select name="rent">
+          <option value="">Any</option>
+          {% for v, label in due_choices %}<option value="{{ v }}" {% if rent == v %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Inspection
+        <select name="inspection">
+          <option value="">Any</option>
+          {% for v, label in due_choices %}<option value="{{ v }}" {% if inspection == v %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Property
+        <select name="property">
+          <option value="">Any property</option>
+          {% for p in filter_properties %}<option value="{{ p.pk }}" {% if property == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.address_line1 }}, {{ p.postcode }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Rent frequency
+        <select name="frequency">
+          <option value="">Any</option>
+          {% for v, label in frequencies %}<option value="{{ v }}" {% if frequency == v %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <div class="filter-actions"><a class="btn quiet small" href="{% url 'portfolio:tenant_list' %}">Clear all</a></div>
+    </div>
+  </details>
+  <noscript><button class="btn secondary" type="submit">Search</button></noscript>
+</form>
+<div id="results" aria-live="polite">{% include "portfolio/_tenant_rows.html" %}</div>
+{% endblock %}

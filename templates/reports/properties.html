@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Property report{% endblock %}
+{% block content %}{% include "reports/_tabs.html" %}
+<div class="figures">
+  <div class="figure good"><div class="value">{{ let }}</div><div class="what">let</div></div>
+  <div class="figure {% if vacant %}alert{% endif %}"><div class="value">{{ vacant|length }}</div><div class="what">vacant</div></div>
+  <div class="figure"><div class="value">{{ total }}</div><div class="what">total properties</div></div>
+</div>
+<section class="panel"><h2>Vacant properties</h2>
+{% if vacant %}<div class="table-wrap"><table>
+  <thead><tr><th>Property</th><th>Landlord</th><th class="num">Price</th></tr></thead>
+  <tbody>{% for p in vacant %}<tr data-href="{{ p.get_absolute_url }}"><td><a href="{{ p.get_absolute_url }}">{{ p }}</a></td><td><a href="{{ p.landlord.get_absolute_url }}">{{ p.landlord.full_name }}</a></td><td class="num">{% if p.rent_price %}£{{ p.rent_price|floatformat:"2g" }}{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="muted">Every property is let.</p>{% endif %}
+</section>
+{% endblock %}

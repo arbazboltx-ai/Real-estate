@@ -1,0 +1,22 @@
+<div class="table-wrap">
+{% if object_list %}
+<table>
+  <thead><tr><th>Tenant</th><th>Phone</th><th>Property</th><th>Next rent due</th><th class="num">Rent</th><th>Next inspection</th></tr></thead>
+  <tbody>
+  {% for t in object_list %}
+    <tr data-href="{{ t.get_absolute_url }}">
+      <td><span class="who">{% include "includes/avatar.html" with first=t.first_name last=t.last_name %}<span><a href="{{ t.get_absolute_url }}">{{ t.full_name }}</a>{% if t.status == "former" %} <span class="tag">Former</span>{% endif %}</span></span></td>
+      <td class="nowrap">{{ t.phone|default:"" }}</td>
+      <td>{% if t.property %}<a href="{{ t.property.get_absolute_url }}">{{ t.property }}</a>{% else %}<span class="muted">No property</span>{% endif %}</td>
+      <td>{% include "includes/due.html" with date=t.next_rent_due_date status=t.rent_status %}</td>
+      <td class="num">{% if t.rent_amount %}£{{ t.rent_amount|floatformat:"2g" }}{% endif %}</td>
+      <td>{% include "includes/due.html" with date=t.next_inspection_date status=t.inspection_status %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include "includes/pagination.html" %}
+{% else %}
+<p class="empty">{% if q %}No tenants match “{{ q }}”. Check the spelling, or search by phone number or postcode.{% else %}No tenants yet. <a href="{% url 'portfolio:tenant_create' %}">Add your first tenant</a>.{% endif %}</p>
+{% endif %}
+</div>

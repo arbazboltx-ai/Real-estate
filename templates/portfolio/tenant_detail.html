@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ object.full_name }}{% endblock %}
+{% block content %}
+{% with t=object %}
+<div class="page-head">
+  <div class="identity">
+    {% include "includes/avatar.html" with first=t.first_name last=t.last_name size="lg" %}
+    <div>
+    <div class="crumbs"><a href="{% url 'portfolio:tenant_list' %}">Tenants</a></div>
+    <h1>{{ t.full_name }}{% if t.status == "former" %} <span class="tag">Former tenant</span>{% endif %}</h1>
+    <p class="muted">{% if t.phone %}{{ t.phone }}{% endif %}{% if t.phone and t.email %} · {% endif %}{% if t.email %}<a href="mailto:{{ t.email }}">{{ t.email }}</a>{% endif %}</p>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'maintenance:job_create' %}?tenant={{ t.pk }}">Report repair</a>
+    <a class="btn" href="{% url 'portfolio:tenant_update' t.pk %}">Edit tenant</a>
+  </div>
+</div>
+
+<div class="keydates">
+  <div class="keydate {{ t.rent_status }}">
+    <div class="label">Next rent due</div>
+    <div class="date">{{ t.next_rent_due_date|date:"j M Y"|default:"Not set" }}</div>
+    <div class="note">{% if t.rent_status == "overdue" %}{{ t.days_overdue }} day{{ t.days_overdue|pluralize }} overdue{% elif t.rent_status == "due_soon" %}Due soon{% elif t.rent_amount %}£{{ t.rent_amount|floatformat:"2g" }} {{ t.get_rent_frequency_display|lower }}{% endif %}</div>
+  </div>
+  <div class="keydate {{ t.inspection_status }}">
+    <div class="label">Next inspection</div>
+    <div class="date">{{ t.next_inspection_date|date:"j M Y"|default:"Not set" }}</div>
+    <div class="note">{% if t.inspection_status == "overdue" %}Overdue{% elif t.inspection_status == "due_soon" %}Due soon{% endif %}</div>
+  </div>
+  <div class="keydate">
+    <div class="label">Checked in</div>
+    <div class="date">{{ t.check_in_date|date:"j M Y"|default:"Not set" }}</div>
+    <div class="note">{% if t.check_out_date %}Checks out {{ t.check_out_date|date:"j M Y" }}{% endif %}</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div>
+    <section class="panel">
+      <h2>Property</h2>
+      {% if t.property %}
+      <dl class="facts">
+        <dt>Address</dt><dd><a href="{{ t.property.get_absolute_url }}">{{ t.property.full_address }}</a></dd>
+        <dt>Landlord</dt><dd><a href="{{ t.property.landlord.get_absolute_url }}">{{ t.property.landlord.full_name }}</a></dd>
+        <dt>Listed price</dt><dd>{% if t.property.rent_price %}£{{ t.property.rent_price|floatformat:"2g" }} a month{% else %}<span class="muted">Not set</span>{% endif %}</dd>
+      </dl>
+      {% else %}
+      <p class="muted">Not linked to a property. <a href="{% url 'portfolio:tenant_update' t.pk %}">Choose a property</a>.</p>
+      {% endif %}
+    </section>
+    {% include "includes/activity.html" %}
+  </div>
+
+  <div>
+    {% if t.status == "active" %}
+    <section class="panel">
+      <h2>Record rent received</h2>
+      {% if t.next_rent_due_date %}
+      <p class="small muted">Marks the payment due <strong>{{ t.next_rent_due_date|date:"j M Y" }}</strong> as received and moves the due date on.</p>
+      <form method="post" action="{% url 'portfolio:record_rent' t.pk %}">
+        {% csrf_token %}
+        {% for field in rent_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>{% endfor %}
+        <button class="btn" type="submit">Mark rent paid</button>
+      </form>
+      {% else %}
+      <p class="muted">Add a next rent due date to start tracking rent.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="panel">
+      <h2>Details</h2>
+      <dl class="facts">
+        <dt>Rent</dt><dd>{% if t.rent_amount %}£{{ t.rent_amount|floatformat:"2g" }} {{ t.get_rent_frequency_display|lower }}{% else %}<span class="muted">Not set</span>{% endif %}</dd>
+        <dt>Emergency contact</dt><dd>{{ t.emergency_contact|default:"—" }}</dd>
+      </dl>
+      {% if t.other_details %}<p class="body" style="white-space:pre-line">{{ t.other_details }}</p>{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Rent history</h2>
+      {% if payments %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Due</th><th>Paid</th><th class="num">Amount</th></tr></thead>
+        <tbody>{% for p in payments %}<tr><td>{{ p.due_date|date:"j M y" }}</td><td>{{ p.paid_on|date:"j M y" }}{% if p.was_late %} <span class="tag late">Late</span>{% endif %}</td><td class="num">£{{ p.amount|floatformat:"2g" }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="muted">No payments recorded yet.</p>{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Repairs</h2>
+      {% for j in jobs %}<p><a href="{{ j.get_absolute_url }}">{{ j.title }}</a> <span class="tag {{ j.priority }}">{{ j.get_status_display }}</span></p>{% empty %}<p class="muted">No repairs reported.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

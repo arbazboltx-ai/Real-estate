@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ object.address_line1 }}{% endblock %}
+{% block content %}
+{% with p=object %}
+<div class="page-head">
+  <div>
+    <div class="crumbs"><a href="{% url 'portfolio:property_list' %}">Properties</a></div>
+    <h1>{{ p.address_line1 }}</h1>
+    <p class="muted">{{ p.full_address }}</p>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'portfolio:tenant_create' %}?property={{ p.pk }}">Add tenant</a>
+    <a class="btn secondary" href="{% url 'maintenance:job_create' %}?property={{ p.pk }}">Report repair</a>
+    <a class="btn" href="{% url 'portfolio:property_update' p.pk %}">Edit property</a>
+  </div>
+</div>
+<div class="two-col">
+  <div>
+    <section class="panel">
+      <h2>Current tenants</h2>
+      {% if current_tenants %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tenant</th><th>Checked in</th><th>Next rent due</th><th>Next inspection</th></tr></thead>
+        <tbody>{% for t in current_tenants %}<tr data-href="{{ t.get_absolute_url }}">
+          <td><a href="{{ t.get_absolute_url }}">{{ t.full_name }}</a><br><span class="muted small">{{ t.phone }}</span></td>
+          <td>{{ t.check_in_date|date:"j M Y"|default:"" }}</td>
+          <td>{% include "includes/due.html" with date=t.next_rent_due_date status=t.rent_status %}</td>
+          <td>{% include "includes/due.html" with date=t.next_inspection_date status=t.inspection_status %}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="muted">Vacant. <a href="{% url 'portfolio:tenant_create' %}?property={{ p.pk }}">Add a tenant</a> when it's let.</p>{% endif %}
+    </section>
+    {% include "includes/activity.html" %}
+  </div>
+  <div>
+    <section class="panel">
+      <h2>Details</h2>
+      <dl class="facts">
+        <dt>Landlord</dt><dd><a href="{{ p.landlord.get_absolute_url }}">{{ p.landlord.full_name }}</a></dd>
+        <dt>Type</dt><dd>{{ p.get_property_type_display }}</dd>
+        <dt>Bedrooms</dt><dd>{{ p.bedrooms|default:"—" }}</dd>
+        <dt>Price</dt><dd>{% if p.rent_price %}£{{ p.rent_price|floatformat:"2g" }} a month{% else %}—{% endif %}</dd>
+      </dl>
+      {% if p.details %}<p style="white-space:pre-line">{{ p.details }}</p>{% endif %}
+    </section>
+    <section class="panel">
+      <h2>Repairs</h2>
+      {% for j in jobs %}<p><a href="{{ j.get_absolute_url }}">{{ j.title }}</a> <span class="tag {{ j.priority }}">{{ j.get_status_display }}</span><br><span class="muted small">Reported {{ j.reported_on|date:"j M Y" }}{% if j.tradesman %}, {{ j.tradesman.name }}{% endif %}</span></p>{% empty %}<p class="muted">No repairs reported.</p>{% endfor %}
+    </section>
+    {% if former_tenants %}
+    <section class="panel">
+      <h2>Former tenants</h2>
+      {% for t in former_tenants %}<p><a href="{{ t.get_absolute_url }}">{{ t.full_name }}</a> <span class="muted small">{{ t.check_in_date|date:"M Y" }} to {{ t.check_out_date|date:"M Y"|default:"?" }}</span></p>{% endfor %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block title %}Rent collection{% endblock %}
+{% block content %}{% include "reports/_tabs.html" %}
+<form class="toolbar" method="get">
+  <label class="muted small">From <input type="date" name="from" value="{{ date_from }}" onchange="this.form.submit()"></label>
+  <label class="muted small">To <input type="date" name="to" value="{{ date_to }}" onchange="this.form.submit()"></label>
+  <select name="method" aria-label="Method" onchange="this.form.submit()">
+    <option value="">Any method</option>
+    {% for v, label in methods %}<option value="{{ v }}" {% if method == v %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <select name="property" aria-label="Property" onchange="this.form.submit()">
+    <option value="">All properties</option>
+    {% for p in filter_properties %}<option value="{{ p.pk }}" {% if current_property == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.address_line1 }}, {{ p.postcode }}</option>{% endfor %}
+  </select>
+  <button class="btn secondary small" type="submit">Apply</button>
+</form>
+<div class="figures">
+  <div class="figure good"><div class="value">£{{ total|floatformat:"2g" }}</div><div class="what">collected ({{ count }} payment{{ count|pluralize }})</div></div>
+  <div class="figure {% if late %}alert{% else %}good{% endif %}"><div class="value">{{ late }}</div><div class="what">paid late ({{ late_pct }}%)</div></div>
+</div>
+<div class="two-col">
+  <section class="panel">
+    <h2>By method</h2>
+    {% if by_method %}<div class="table-wrap"><table>
+      <thead><tr><th>Method</th><th class="num">Payments</th><th class="num">Total</th></tr></thead>
+      <tbody>{% for m in by_method %}<tr><td>{% for v, label in methods %}{% if v == m.method %}{{ label }}{% endif %}{% endfor %}{% if not m.method %}Not recorded{% endif %}</td><td class="num">{{ m.n }}</td><td class="num">£{{ m.total|floatformat:"2g" }}</td></tr>{% endfor %}</tbody>
+    </table></div>{% else %}<p class="muted">No payments in this period.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>Recent payments <span class="muted small">latest {{ payments|length }}</span></h2>
+    {% if payments %}<div class="table-wrap"><table>
+      <thead><tr><th>Tenant</th><th>Due</th><th>Paid</th><th class="num">Amount</th></tr></thead>
+      <tbody>{% for p in payments %}<tr data-href="{{ p.tenant.get_absolute_url }}"><td><a href="{{ p.tenant.get_absolute_url }}">{{ p.tenant.full_name }}</a></td><td>{{ p.due_date|date:"j M y" }}</td><td>{{ p.paid_on|date:"j M y" }}{% if p.was_late %} <span class="tag late">Late</span>{% endif %}</td><td class="num">£{{ p.amount|floatformat:"2g" }}</td></tr>{% endfor %}</tbody>
+    </table></div>{% else %}<p class="muted">No payments in this period.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

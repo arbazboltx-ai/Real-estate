@@ -1,0 +1,15 @@
+{# Include with heading, back_url, back_label, submit_label, and optional multipart. #}
+<div class="page-head">
+  <div>
+    <div class="crumbs"><a href="{{ back_url }}">{{ back_label }}</a></div>
+    <h1>{{ heading }}{% if object %}: {{ object }}{% endif %}</h1>
+  </div>
+</div>
+<form method="post" class="panel" novalidate data-dirty-guard data-autofocus{% if multipart %} enctype="multipart/form-data"{% endif %}>
+  {% csrf_token %}
+  {% include "includes/form_fields.html" %}
+  <div class="actions">
+    <button class="btn" type="submit">{{ submit_label }}</button>
+    <a class="btn secondary" href="{{ back_url }}">Cancel</a>
+  </div>
+</form>

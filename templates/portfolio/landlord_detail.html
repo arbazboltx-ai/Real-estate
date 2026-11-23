@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ object.full_name }}{% endblock %}
+{% block content %}
+{% with l=object %}
+<div class="page-head">
+  <div class="identity">
+    {% include "includes/avatar.html" with first=l.first_name last=l.last_name size="lg" %}
+    <div>
+    <div class="crumbs"><a href="{% url 'portfolio:landlord_list' %}">Landlords</a></div>
+    <h1>{{ l.full_name }}</h1>
+    <p class="muted">{% if l.phone %}{{ l.phone }}{% endif %}{% if l.phone and l.email %} · {% endif %}{% if l.email %}<a href="mailto:{{ l.email }}">{{ l.email }}</a>{% endif %}</p>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="{% url 'portfolio:property_create' %}?landlord={{ l.pk }}">Add property</a>
+    <a class="btn" href="{% url 'portfolio:landlord_update' l.pk %}">Edit landlord</a>
+  </div>
+</div>
+<div class="two-col">
+  <div>
+    <section class="panel">
+      <h2>Tenants in their properties <span class="muted small">{{ tenants|length }}</span></h2>
+      {% if tenants %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tenant</th><th>Property</th><th>Next rent due</th><th>Next inspection</th></tr></thead>
+        <tbody>{% for t in tenants %}<tr data-href="{{ t.get_absolute_url }}">
+          <td><a href="{{ t.get_absolute_url }}">{{ t.full_name }}</a></td>
+          <td><a href="{{ t.property.get_absolute_url }}">{{ t.property.address_line1 }}</a></td>
+          <td>{% include "includes/due.html" with date=t.next_rent_due_date status=t.rent_status %}</td>
+          <td>{% include "includes/due.html" with date=t.next_inspection_date status=t.inspection_status %}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="muted">No current tenants.</p>{% endif %}
+    </section>
+    {% include "includes/activity.html" %}
+  </div>
+  <div>
+    <section class="panel">
+      <h2>Properties <span class="muted small">{{ properties|length }}</span></h2>
+      {% for p in properties %}<p><a href="{{ p.get_absolute_url }}">{{ p.address_line1 }}</a><br><span class="muted small">{{ p.town }}, {{ p.postcode }}{% if p.rent_price %}, £{{ p.rent_price|floatformat:"2g" }} a month{% endif %}</span></p>{% empty %}<p class="muted">No properties yet.</p>{% endfor %}
+    </section>
+    <section class="panel">
+      <h2>Details</h2>
+      <dl class="facts">
+        {% if l.business_name %}<dt>Company</dt><dd>{{ l.business_name }}</dd>{% endif %}
+        <dt>Address</dt><dd style="white-space:pre-line">{{ l.address|default:"—" }}</dd>
+      </dl>
+      {% if l.other_details %}<p style="white-space:pre-line">{{ l.other_details }}</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

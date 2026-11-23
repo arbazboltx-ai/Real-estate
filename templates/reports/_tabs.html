@@ -1,0 +1,7 @@
+<div class="page-head">
+  <div><h1>{{ title }}</h1><div class="crumbs"><a href="{% url 'reports:index' %}">All reports</a></div></div>
+  <div class="actions"><button class="btn secondary" type="button" onclick="window.print()">Print</button></div>
+</div>
+<nav class="tabs" aria-label="Reports">
+  {% for key, s in sections.items %}<a href="{% url 'reports:section' key %}" class="{% if key == section %}active{% endif %}" {% if key == section %}aria-current="page"{% endif %}>{{ s.0 }}</a>{% endfor %}
+</nav>

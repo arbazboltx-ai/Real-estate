@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ object.name }}{% endblock %}
+{% block content %}
+{% with m=object %}
+<div class="page-head">
+  <div>
+    <div class="crumbs"><a href="{% url 'maintenance:tradesman_list' %}">Tradesmen</a></div>
+    <h1>{{ m.name }} {% if m.is_available %}<span class="tag yes">Available</span>{% else %}<span class="tag">Busy</span>{% endif %}</h1>
+    <p class="muted">{{ m.get_trade_display }}{% if m.business_name %} · {{ m.business_name }}{% endif %}</p>
+  </div>
+  <a class="btn" href="{% url 'maintenance:tradesman_update' m.pk %}">Edit tradesman</a>
+</div>
+<div class="two-col">
+  <div>
+    <section class="panel">
+      <h2>Open jobs <span class="muted small">{{ open_jobs|length }}</span></h2>
+      {% for j in open_jobs %}<p><a href="{{ j.get_absolute_url }}">{{ j.title }}</a> <span class="tag {{ j.priority }}">{{ j.get_priority_display }}</span><br><span class="muted small">{{ j.property }}{% if j.target_date %}, fix by {{ j.target_date|date:"j M" }}{% endif %}</span></p>{% empty %}<p class="muted">No open jobs.</p>{% endfor %}
+    </section>
+    <section class="panel">
+      <h2>Recently completed</h2>
+      {% for j in done_jobs %}<p><a href="{{ j.get_absolute_url }}">{{ j.title }}</a><br><span class="muted small">{{ j.property }}, completed {{ j.completed_on|date:"j M Y" }}</span></p>{% empty %}<p class="muted">None yet.</p>{% endfor %}
+    </section>
+  </div>
+  <section class="panel">
+    <h2>Contact</h2>
+    <dl class="facts">
+      <dt>Phone</dt><dd>{{ m.phone|default:"—" }}</dd>
+      <dt>Email</dt><dd>{% if m.email %}<a href="mailto:{{ m.email }}">{{ m.email }}</a>{% else %}—{% endif %}</dd>
+      <dt>Areas</dt><dd>{{ m.areas_covered|default:"—" }}</dd>
+    </dl>
+    {% if m.other_details %}<p style="white-space:pre-line">{{ m.other_details }}</p>{% endif %}
+  </section>
+</div>
+{% endwith %}
+{% endblock %}

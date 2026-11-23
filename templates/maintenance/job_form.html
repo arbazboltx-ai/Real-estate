@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit maintenance job{% else %}New maintenance job{% endif %}{% endblock %}
+{% block content %}
+{% if object %}
+  {% include "includes/form_page.html" with heading="Edit maintenance job" back_url=object.get_absolute_url back_label="Back" submit_label="Save changes" %}
+{% else %}
+  {% url 'maintenance:job_list' as back %}
+  {% include "includes/form_page.html" with heading="New maintenance job" back_url=back back_label="Maintenance" submit_label="Add maintenance job" %}
+{% endif %}
+{% endblock %}

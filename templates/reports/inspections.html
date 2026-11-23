@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Inspection report{% endblock %}
+{% block content %}{% include "reports/_tabs.html" %}
+<section class="panel"><h2>Overdue <span class="muted small">{{ overdue|length }}</span></h2>{% include "reports/_tenant_table.html" with tenants=overdue date_field="inspection" empty_text="No inspections are overdue." %}</section>
+<section class="panel"><h2>Due in the next {{ soon_days }} days <span class="muted small">{{ due_soon|length }}</span></h2>{% include "reports/_tenant_table.html" with tenants=due_soon date_field="inspection" empty_text="No inspections due soon." %}</section>
+{% if not_set %}<section class="panel"><h2>No inspection date set <span class="muted small">{{ not_set|length }}</span></h2>{% include "reports/_tenant_table.html" with tenants=not_set date_field="inspection" %}</section>{% endif %}
+{% endblock %}

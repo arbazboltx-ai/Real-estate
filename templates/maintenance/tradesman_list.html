@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Tradesmen{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Tradesmen</h1><p class="muted">{{ available_count }} of {{ total_count }} available for new jobs</p></div>
+  <a class="btn" href="{% url 'maintenance:tradesman_create' %}">Add tradesman</a>
+</div>
+<form class="toolbar" method="get" role="search" hx-get="{% url 'maintenance:tradesman_list' %}" hx-target="#results" hx-push-url="true" hx-trigger="input delay:300ms, submit">
+  <div class="search-wrap">
+    <input class="search" type="search" name="q" value="{{ q }}" placeholder="Search name, phone or area" aria-label="Search tradesmen" autocomplete="off">
+    <kbd>/</kbd>
+  </div>
+  <select name="trade" aria-label="Trade"><option value="">All trades</option>{% for v, label in trades %}<option value="{{ v }}" {% if trade == v %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="available" aria-label="Availability"><option value="">Available or not</option><option value="1" {% if available == "1" %}selected{% endif %}>Available only</option></select>
+  <noscript><button class="btn secondary" type="submit">Search</button></noscript>
+</form>
+<div id="results" aria-live="polite">{% include "maintenance/_tradesman_rows.html" %}</div>
+{% endblock %}

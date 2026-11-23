@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}Arrears aging{% endblock %}
+{% block content %}{% include "reports/_tabs.html" %}
+<form class="toolbar" method="get">
+  <select name="property" aria-label="Property" onchange="this.form.submit()">
+    <option value="">All properties</option>
+    {% for p in filter_properties %}<option value="{{ p.pk }}" {% if current_property == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.address_line1 }}, {{ p.postcode }}</option>{% endfor %}
+  </select>
+  <select name="landlord" aria-label="Landlord" onchange="this.form.submit()">
+    <option value="">All landlords</option>
+    {% for l in filter_landlords %}<option value="{{ l.pk }}" {% if current_landlord == l.pk|stringformat:"s" %}selected{% endif %}>{{ l.full_name }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn secondary" type="submit">Apply</button></noscript>
+</form>
+<div class="figures">
+  {% for b in buckets %}
+  <div class="figure {% if b.count %}alert{% endif %}"><div class="value">{{ b.count }}</div><div class="what">{{ b.label }} · £{{ b.amount|floatformat:"2g" }}</div></div>
+  {% endfor %}
+</div>
+<section class="panel">
+  <h2>Overdue tenants <span class="muted small">£{{ total_amount|floatformat:"2g" }} monthly rent at risk</span></h2>
+  {% if rows %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tenant</th><th>Property</th><th>Was due</th><th class="num">Days late</th><th class="num">Rent</th></tr></thead>
+    <tbody>{% for r in rows %}<tr data-href="{{ r.tenant.get_absolute_url }}">
+      <td><a href="{{ r.tenant.get_absolute_url }}">{{ r.tenant.full_name }}</a><br><span class="muted small">{{ r.tenant.phone }}</span></td>
+      <td>{% if r.tenant.property %}{{ r.tenant.property.address_line1 }}{% endif %}</td>
+      <td>{{ r.tenant.next_rent_due_date|date:"j M Y" }}</td>
+      <td class="num"><span class="due overdue">{{ r.days }}</span></td>
+      <td class="num">£{{ r.amount|floatformat:"2g" }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">No rent is overdue. Nothing to chase.</p>{% endif %}
+</section>
+{% endblock %}

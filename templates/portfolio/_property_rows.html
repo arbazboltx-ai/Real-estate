@@ -1,0 +1,21 @@
+<div class="table-wrap">
+{% if object_list %}
+<table>
+  <thead><tr><th>Address</th><th>Type</th><th>Landlord</th><th class="num">Price</th><th>Occupancy</th></tr></thead>
+  <tbody>
+  {% for p in object_list %}
+  <tr data-href="{{ p.get_absolute_url }}">
+    <td><a href="{{ p.get_absolute_url }}">{{ p.address_line1 }}</a><br><span class="muted small">{{ p.town }}, {{ p.postcode }}</span></td>
+    <td>{{ p.get_property_type_display }}{% if p.bedrooms %}, {{ p.bedrooms }} bed{% endif %}</td>
+    <td><a href="{{ p.landlord.get_absolute_url }}">{{ p.landlord.full_name }}</a></td>
+    <td class="num">{% if p.rent_price %}£{{ p.rent_price|floatformat:"2g" }}{% endif %}</td>
+    <td>{% if p.active_tenants %}<span class="tag yes">Let</span>{% else %}<span class="tag">Vacant</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include "includes/pagination.html" %}
+{% else %}
+<p class="empty">{% if q %}No properties match “{{ q }}”.{% else %}No properties yet. <a href="{% url 'portfolio:property_create' %}">Add a property</a>.{% endif %}</p>
+{% endif %}
+</div>

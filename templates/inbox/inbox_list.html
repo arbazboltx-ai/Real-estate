@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Inbox {% if awaiting_count %}<span class="badge">{{ awaiting_count }}</span>{% endif %}</h1>
+    <p class="muted">{% if mailbox %}{{ mailbox.email_address }} · AI drafts, you approve{% if mailbox.last_polled_at %} · checked {{ mailbox.last_polled_at|date:"j M, H:i" }}{% endif %}{% else %}Connect a mailbox to start receiving tenant email.{% endif %}</p>
+  </div>
+  <div class="actions">
+    {% if mailbox %}
+    <form method="post" action="{% url 'inbox:poll' %}">{% csrf_token %}<button class="btn secondary" type="submit">Check for new mail</button></form>
+    {% endif %}
+    <a class="btn secondary" href="{% url 'inbox:teach' %}">Teach AI</a>
+    <a class="btn{% if mailbox %} secondary{% endif %}" href="{% url 'inbox:settings' %}">{% if mailbox %}Mailbox settings{% else %}Connect a mailbox{% endif %}</a>
+  </div>
+</div>
+
+<form class="toolbar" method="get" hx-get="{% url 'inbox:list' %}" hx-target="#results" hx-push-url="true" hx-trigger="input delay:300ms, submit">
+  <select name="status" aria-label="Status">
+    <option value="">Any status</option>
+    {% for v, label in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <select name="category" aria-label="Category">
+    <option value="">Any category</option>
+    {% for v, label in categories %}<option value="{{ v }}" {% if category == v %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn secondary" type="submit">Apply</button></noscript>
+</form>
+
+<div id="results" aria-live="polite">
+<div class="table-wrap">
+{% if object_list %}
+<table>
+  <thead><tr><th>From</th><th>Subject</th><th>AI read</th><th>Urgency</th><th>Status</th><th>Received</th></tr></thead>
+  <tbody>
+  {% for e in object_list %}
+  <tr data-href="{{ e.get_absolute_url }}">
+    <td><a href="{{ e.get_absolute_url }}">{{ e.display_from }}</a>{% if e.tenant %}<br><span class="muted small">Tenant: <a href="{{ e.tenant.get_absolute_url }}">{{ e.tenant.full_name }}</a></span>{% endif %}</td>
+    <td>{{ e.subject|default:"(no subject)"|truncatewords:10 }}</td>
+    <td><span class="tag {{ e.category }}">{{ e.get_category_display }}</span>{% if e.ai_used %} <span class="tag" title="Classified by the AI model">AI</span>{% endif %}</td>
+    <td>{% if e.urgency == "high" %}<span class="tag urgent">High</span>{% else %}<span class="muted small">{{ e.get_urgency_display }}</span>{% endif %}</td>
+    <td><span class="tag {% if e.status == 'awaiting' %}high{% elif e.status == 'sent' %}yes{% endif %}">{{ e.get_status_display }}</span></td>
+    <td>{{ e.received_at|date:"j M, H:i" }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include "includes/pagination.html" %}
+{% else %}
+<p class="empty">{% if mailbox %}No email yet. <strong>Check for new mail</strong> to poll {{ mailbox.email_address }}.{% else %}No mailbox connected. <a href="{% url 'inbox:settings' %}">Connect one</a> — tenant replies, repair reports and rent queries will land here, pre-read by the AI.{% endif %}</p>
+{% endif %}
+</div>
+</div>
+{% endblock %}
